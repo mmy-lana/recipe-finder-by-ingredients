@@ -3,7 +3,6 @@ import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DefaultLayout from '../layouts/DefaultLayout.vue';
 import BaseButton from '../components/atoms/BaseButton.vue';
-import IngredientTag from '../features/ingredients/components/IngredientTag.vue';
 import type { RecipeDetail } from '../features/recipes/types/recipe';
 import { getRecipeInformation } from '../features/recipes/api/spoonacular';
 import { MOCK_RECIPES } from '../features/recipes/api/mockRecipes';

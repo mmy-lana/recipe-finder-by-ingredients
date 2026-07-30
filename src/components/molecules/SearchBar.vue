@@ -2,7 +2,6 @@
 import BaseInput from '../atoms/BaseInput.vue';
 import BaseButton from '../atoms/BaseButton.vue';
 import { useIngredients } from '../../features/ingredients/composables/useIngredients';
-import type { IngredientCategory } from '../../features/ingredients/types/ingredient';
 
 const {
   inputQuery,
