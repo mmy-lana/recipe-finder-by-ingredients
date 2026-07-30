@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DefaultLayout from '../layouts/DefaultLayout.vue';
 import BaseButton from '../components/atoms/BaseButton.vue';
@@ -20,6 +20,17 @@ const toggleCheck = (id: number) => {
   checkedIngredients.value[id] = !checkedIngredients.value[id];
 };
 
+const displayIngredients = computed(() => {
+  if (!recipe.value) return [];
+  if (recipe.value.extendedIngredients && recipe.value.extendedIngredients.length > 0) {
+    return recipe.value.extendedIngredients;
+  }
+  return [
+    ...(recipe.value.usedIngredients || []),
+    ...(recipe.value.missedIngredients || []),
+  ];
+});
+
 onMounted(async () => {
   const recipeId = Number(route.params.id);
   if (!recipeId) {
@@ -36,6 +47,10 @@ onMounted(async () => {
     if (fallback) {
       recipe.value = {
         ...fallback,
+        extendedIngredients: [
+          ...(fallback.usedIngredients || []),
+          ...(fallback.missedIngredients || []),
+        ],
         summary: 'A cozy homemade recipe prepared with fresh ingredients.',
         cuisines: ['Homestyle'],
         dishTypes: ['Main Course'],
@@ -146,28 +161,29 @@ onMounted(async () => {
         <!-- Ingredients Checklist -->
         <section class="mt-10 pt-8 border-t border-stone-200">
           <h2 class="font-serif text-xl font-bold text-stone-900 mb-4">Ingredients Needed</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div v-if="displayIngredients.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div
-              v-for="ing in [...(recipe.usedIngredients || []), ...(recipe.missedIngredients || [])]"
-              :key="ing.id"
-              class="flex items-center gap-3 p-3 rounded-xl bg-stone-100/80 border border-stone-200 cursor-pointer select-none"
-              @click="toggleCheck(ing.id)"
+              v-for="(ing, idx) in displayIngredients"
+              :key="ing.id || idx"
+              class="flex items-center gap-3 p-3 rounded-xl bg-stone-100/80 border border-stone-200 cursor-pointer select-none hover:bg-stone-200/60 transition-colors"
+              @click="toggleCheck(ing.id || idx)"
             >
               <input
                 type="checkbox"
-                :checked="checkedIngredients[ing.id]"
-                class="w-4 h-4 rounded text-amber-700 focus:ring-amber-500 border-stone-300"
+                :checked="checkedIngredients[ing.id || idx]"
+                class="w-4 h-4 rounded text-amber-700 focus:ring-amber-500 border-stone-300 pointer-events-none"
               />
               <span
                 :class="[
                   'text-sm font-medium',
-                  checkedIngredients[ing.id] ? 'line-through text-stone-400' : 'text-stone-800',
+                  checkedIngredients[ing.id || idx] ? 'line-through text-stone-400' : 'text-stone-800',
                 ]"
               >
-                {{ ing.original }}
+                {{ ing.original || `${ing.amount || ''} ${ing.unit || ''} ${ing.name}` }}
               </span>
             </div>
           </div>
+          <p v-else class="text-sm text-stone-500 italic">No ingredient breakdown provided for this recipe.</p>
         </section>
 
         <!-- Instructions -->

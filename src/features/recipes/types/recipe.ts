@@ -40,6 +40,7 @@ export interface AnalyzedInstruction {
 }
 
 export interface RecipeDetail extends Recipe {
+  extendedIngredients?: SpoonacularIngredient[];
   summary: string;
   cuisines: string[];
   dishTypes: string[];
