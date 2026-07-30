@@ -31,8 +31,8 @@ onMounted(async () => {
     const data = await getRecipeInformation(recipeId);
     recipe.value = data;
   } catch {
-    // Fallback to local mock data matching ID if available
-    const fallback = MOCK_RECIPES.find((r) => r.id === recipeId);
+    // Fallback to local mock data or stored search recipes if API fails/limits
+    const fallback = MOCK_RECIPES.find((r) => r.id === recipeId) || store.recipes.find((r) => r.id === recipeId);
     if (fallback) {
       recipe.value = {
         ...fallback,

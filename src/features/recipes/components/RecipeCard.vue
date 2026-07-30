@@ -20,13 +20,17 @@ const matchPercentage = computed(() => {
 });
 
 const toggleSave = (e: Event) => {
+  e.preventDefault();
   e.stopPropagation();
   store.toggleBookmark(props.recipe);
 };
 </script>
 
 <template>
-  <div class="group relative bg-stone-50 rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between hover:-translate-y-1">
+  <router-link
+    :to="`/recipe/${recipe.id}`"
+    class="group relative bg-stone-50 rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between hover:-translate-y-1 cursor-pointer block text-left"
+  >
     <!-- Image Header -->
     <div class="relative h-48 w-full overflow-hidden bg-stone-200">
       <img
@@ -82,7 +86,7 @@ const toggleSave = (e: Event) => {
         </div>
       </div>
 
-      <!-- Footer Info -->
+     <!-- Footer Info -->
       <div class="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs text-stone-600 font-medium">
         <span class="flex items-center gap-1 text-emerald-800">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,5 +103,5 @@ const toggleSave = (e: Event) => {
         </span>
       </div>
     </div>
-  </div>
+  </router-link>
 </template>
