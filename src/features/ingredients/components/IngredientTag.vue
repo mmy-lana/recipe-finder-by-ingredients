@@ -39,6 +39,7 @@ const categoryStyles = computed(() => {
 });
 
 const handleRemove = (e: Event) => {
+  e.preventDefault();
   e.stopPropagation();
   emit('remove');
 };

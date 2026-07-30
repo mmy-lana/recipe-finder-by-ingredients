@@ -44,11 +44,14 @@ export const useRecipeStore = defineStore('recipe', () => {
   };
 
   const removeIngredient = (id: string) => {
-    selectedIngredients.value = selectedIngredients.value.filter((i) => i.id !== id);
+    const index = selectedIngredients.value.findIndex((i) => i.id === id);
+    if (index !== -1) {
+      selectedIngredients.value.splice(index, 1);
+    }
   };
 
   const clearIngredients = () => {
-    selectedIngredients.value = [];
+    selectedIngredients.value.splice(0, selectedIngredients.value.length);
     recipes.value = [];
   };
 

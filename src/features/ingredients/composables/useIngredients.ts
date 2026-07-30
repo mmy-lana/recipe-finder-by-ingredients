@@ -1,10 +1,12 @@
 import { ref } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useRecipeStore } from '../../../stores/useRecipeStore';
 import type { IngredientCategory } from '../types/ingredient';
 import { INGREDIENT_CATEGORIES } from '../../../utils/constants';
 
 export const useIngredients = () => {
   const store = useRecipeStore();
+  const { selectedIngredients } = storeToRefs(store);
   const inputQuery = ref('');
   const selectedCategory = ref<IngredientCategory>('Other');
 
@@ -44,9 +46,9 @@ export const useIngredients = () => {
     inputQuery,
     selectedCategory,
     categories: INGREDIENT_CATEGORIES,
-    selectedIngredients: store.selectedIngredients,
+    selectedIngredients,
     submitIngredient,
-    removeIngredient: store.removeIngredient,
-    clearIngredients: store.clearIngredients,
+    removeIngredient: (id: string) => store.removeIngredient(id),
+    clearIngredients: () => store.clearIngredients(),
   };
 };
