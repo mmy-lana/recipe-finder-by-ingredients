@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Test + tooling artifacts
+coverage
+.verify-screenshots
+*.tsbuildinfo

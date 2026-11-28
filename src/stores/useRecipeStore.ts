@@ -3,7 +3,6 @@ import { ref, computed } from 'vue';
 import type { SelectedIngredient, IngredientCategory } from '../features/ingredients/types/ingredient';
 import type { Recipe, RecipeDetail } from '../features/recipes/types/recipe';
 import { getRecipesByIngredients } from '../features/recipes/api/spoonacular';
-import { MOCK_RECIPES } from '../features/recipes/api/mockRecipes';
 
 export const useRecipeStore = defineStore('recipe', () => {
   const selectedIngredients = ref<SelectedIngredient[]>([]);
@@ -12,7 +11,6 @@ export const useRecipeStore = defineStore('recipe', () => {
   const bookmarkedRecipes = ref<Recipe[]>([]);
   const isLoading = ref<boolean>(false);
   const error = ref<string | null>(null);
-  const isMockDataMode = ref<boolean>(false);
 
   // Load saved bookmarks from localStorage
   const initializeStore = () => {
@@ -53,6 +51,7 @@ export const useRecipeStore = defineStore('recipe', () => {
   const clearIngredients = () => {
     selectedIngredients.value.splice(0, selectedIngredients.value.length);
     recipes.value = [];
+    error.value = null;
   };
 
   const fetchRecipes = async () => {
@@ -63,16 +62,15 @@ export const useRecipeStore = defineStore('recipe', () => {
 
     isLoading.value = true;
     error.value = null;
-    isMockDataMode.value = false;
 
     try {
       const data = await getRecipesByIngredients(ingredientNames.value);
       recipes.value = data;
-    } catch (err: any) {
-      console.warn('API error encountered, activating mock recipe fallback:', err.message);
-      isMockDataMode.value = true;
-      recipes.value = MOCK_RECIPES;
-      error.value = 'Using curated offline recipe suggestions.';
+    } catch (err: unknown) {
+      console.warn('Recipe search failed:', err instanceof Error ? err.message : err);
+      recipes.value = [];
+      error.value =
+        'Recipe matching is unavailable right now — we could not reach the Spoonacular API, so no ingredient matches can be shown. Please try again in a moment.';
     } finally {
       isLoading.value = false;
     }
@@ -103,7 +101,6 @@ export const useRecipeStore = defineStore('recipe', () => {
     bookmarkedRecipes,
     isLoading,
     error,
-    isMockDataMode,
     ingredientNames,
     initializeStore,
     addIngredient,

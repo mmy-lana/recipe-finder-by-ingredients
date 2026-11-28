@@ -19,7 +19,7 @@ const handleKeydown = (e: KeyboardEvent) => {
 </script>
 
 <template>
-  <div class="w-full bg-stone-100/80 p-3 sm:p-4 rounded-2xl border border-amber-200/60 shadow-xs backdrop-blur-xs">
+  <div class="w-full bg-card p-3 sm:p-4 rounded-2xl border border-line shadow-xs">
     <div class="flex flex-col sm:flex-row gap-3 items-center">
       <div class="w-full flex-1">
         <BaseInput
@@ -29,7 +29,7 @@ const handleKeydown = (e: KeyboardEvent) => {
           @keydown="handleKeydown"
         >
           <template #prepend>
-            <svg class="w-5 h-5 text-amber-800/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-accent-strong/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </template>
@@ -39,7 +39,8 @@ const handleKeydown = (e: KeyboardEvent) => {
       <div class="flex items-center gap-2 w-full sm:w-auto">
         <select
           v-model="selectedCategory"
-          class="bg-stone-50 border border-stone-300 text-stone-800 text-xs rounded-xl px-3 py-2.5 h-[42px] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 cursor-pointer font-medium"
+          aria-label="Ingredient category"
+          class="bg-card border border-line text-ink text-xs rounded-xl px-3 py-2.5 h-[42px] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 cursor-pointer font-medium"
         >
           <option
             v-for="cat in categories"

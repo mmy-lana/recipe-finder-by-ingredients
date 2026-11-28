@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import type { Recipe } from '../types/recipe';
 import IngredientTag from '../../ingredients/components/IngredientTag.vue';
 import { useRecipeStore } from '../../../stores/useRecipeStore';
+import { computeMatchPercentage } from '../utils/match';
 
 interface Props {
   recipe: Recipe;
@@ -13,11 +14,12 @@ const store = useRecipeStore();
 
 const isSaved = computed(() => store.isBookmarked(props.recipe.id));
 
-const matchPercentage = computed(() => {
-  const total = props.recipe.usedIngredientCount + props.recipe.missedIngredientCount;
-  if (total === 0) return 100;
-  return Math.round((props.recipe.usedIngredientCount / total) * 100);
-});
+// Match % is derived strictly from real API counts; hide the badge rather than
+// invent a number when the counts are missing or zero (BUG-001). The rule lives
+// in utils/match.ts so it can be unit-tested without mounting the component.
+const matchPercentage = computed<number | null>(() =>
+  computeMatchPercentage(props.recipe.usedIngredientCount, props.recipe.missedIngredientCount),
+);
 
 const toggleSave = (e: Event) => {
   e.preventDefault();
@@ -29,24 +31,25 @@ const toggleSave = (e: Event) => {
 <template>
   <router-link
     :to="`/recipe/${recipe.id}`"
-    class="group relative bg-stone-50 rounded-2xl border border-stone-200/80 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between hover:-translate-y-1 cursor-pointer block text-left"
+    class="group relative bg-card rounded-2xl border border-line shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between hover:-translate-y-1 cursor-pointer block text-left"
   >
     <!-- Image Header -->
-    <div class="relative h-48 w-full overflow-hidden bg-stone-200">
+    <div class="relative h-48 w-full overflow-hidden bg-sunken">
       <img
         :src="recipe.image"
         :alt="recipe.title"
         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         loading="lazy"
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-t from-scrim/70 via-transparent to-transparent opacity-80" />
 
       <!-- Bookmark Button -->
       <button
         type="button"
         :aria-label="isSaved ? 'Remove recipe bookmark' : 'Bookmark recipe'"
         class="absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-colors cursor-pointer"
-        :class="isSaved ? 'bg-amber-600 text-amber-50' : 'bg-stone-900/40 text-stone-100 hover:bg-stone-900/70'"
+        :class="isSaved ? 'bg-accent text-card' : 'bg-card/95 text-ink-muted hover:text-accent'"
+        :data-saved="isSaved ? 'true' : 'false'"
         @click="toggleSave"
       >
         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -54,8 +57,12 @@ const toggleSave = (e: Event) => {
         </svg>
       </button>
 
-      <!-- Ingredient Match Badge -->
-      <div class="absolute bottom-3 left-3 bg-emerald-950/80 backdrop-blur-md text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-lg border border-emerald-500/30">
+      <!-- Ingredient Match Badge (only shown for real API match counts) -->
+      <div
+        v-if="matchPercentage !== null"
+        data-testid="match-badge"
+        class="absolute bottom-3 left-3 bg-glaze-deep/90 backdrop-blur-md text-glaze-soft text-xs font-bold px-2.5 py-1 rounded-lg border border-glaze/40"
+      >
         {{ matchPercentage }}% Match
       </div>
     </div>
@@ -63,7 +70,7 @@ const toggleSave = (e: Event) => {
     <!-- Content Section -->
     <div class="p-4 flex-1 flex flex-col justify-between">
       <div>
-        <h3 class="font-serif text-lg font-bold text-stone-900 line-clamp-2 group-hover:text-amber-800 transition-colors">
+        <h3 class="font-serif text-lg font-bold text-ink line-clamp-2 group-hover:text-accent-strong transition-colors">
           {{ recipe.title }}
         </h3>
 
@@ -73,29 +80,29 @@ const toggleSave = (e: Event) => {
             v-for="ing in recipe.usedIngredients"
             :key="`used-${ing.id}`"
             :name="ing.name"
-            category="Produce"
+            tone="have"
             :removable="false"
           />
           <IngredientTag
             v-for="ing in recipe.missedIngredients"
             :key="`missed-${ing.id}`"
             :name="ing.name"
-            category="Meat & Seafood"
+            tone="missing"
             :removable="false"
           />
         </div>
       </div>
 
      <!-- Footer Info -->
-      <div class="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between text-xs text-stone-600 font-medium">
-        <span class="flex items-center gap-1 text-emerald-800">
+      <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs font-medium">
+        <span class="flex items-center gap-1 text-glaze-deep">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
           </svg>
           {{ recipe.usedIngredientCount }} available
         </span>
 
-        <span class="flex items-center gap-1 text-rose-700">
+        <span class="flex items-center gap-1 text-alert-deep">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>

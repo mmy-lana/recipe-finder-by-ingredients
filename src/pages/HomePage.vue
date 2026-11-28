@@ -19,10 +19,10 @@ const handleSearch = () => {
   <DefaultLayout>
     <!-- Hero Header -->
     <section class="text-center py-6 sm:py-10 max-w-2xl mx-auto">
-      <h1 class="font-serif text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+      <h1 class="font-serif text-3xl sm:text-5xl font-extrabold text-ink tracking-tight">
         Cook delicious meals with what’s in your pantry.
       </h1>
-      <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+      <p class="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
         Type in the ingredients you have at home, and we’ll match you with simple, cozy recipes.
       </p>
     </section>
@@ -34,15 +34,15 @@ const handleSearch = () => {
       <!-- Active Ingredients Chips -->
       <div
         v-if="selectedIngredients.length > 0"
-        class="bg-stone-50/80 border border-stone-200 p-4 rounded-2xl shadow-2xs"
+        class="bg-card border border-line p-4 rounded-2xl shadow-xs"
       >
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-stone-600">
+          <span class="text-xs font-bold uppercase tracking-wider text-ink-muted">
             Selected Ingredients ({{ selectedIngredients.length }})
           </span>
           <button
             type="button"
-            class="text-xs text-rose-700 hover:text-rose-900 font-semibold cursor-pointer transition-colors"
+            class="text-xs text-alert-strong hover:text-alert-deep font-semibold cursor-pointer transition-colors"
             @click="clearIngredients"
           >
             Clear All
@@ -54,14 +54,13 @@ const handleSearch = () => {
             v-for="ing in selectedIngredients"
             :key="ing.id"
             :name="ing.name"
-            :category="ing.category"
             removable
             @remove="removeIngredient(ing.id)"
           />
         </div>
 
         <!-- Search Action Button -->
-        <div class="mt-4 pt-3 border-t border-stone-200/60 flex justify-end">
+        <div class="mt-4 pt-3 border-t border-line/60 flex justify-end">
           <BaseButton
             variant="secondary"
             size="md"
@@ -74,17 +73,7 @@ const handleSearch = () => {
       </div>
     </section>
 
-    <!-- Offline Mock Data Banner Notification -->
-    <div
-      v-if="store.isMockDataMode"
-      class="max-w-3xl mx-auto my-4 bg-amber-100 border border-amber-300 text-amber-900 text-xs px-4 py-3 rounded-xl flex items-center justify-between"
-    >
-      <span class="font-medium">
-        Notice: Spoonacular API limit reached. Showing offline curated recipe suggestions.
-      </span>
-    </div>
-
-    <!-- Recipe Grid Section -->
+    <!-- Recipe Grid Section (shows explicit unavailable state when the API fails) -->
     <section class="mt-8">
       <RecipeGrid />
     </section>

@@ -29,15 +29,15 @@ const emit = defineEmits<{
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'primary':
-      return 'bg-amber-700 hover:bg-amber-800 text-amber-50 shadow-sm focus-visible:ring-amber-500 active:bg-amber-900 border border-amber-800';
+      return 'bg-accent hover:bg-accent-strong text-card shadow-sm focus-visible:ring-accent active:bg-accent-deep border border-accent-strong';
     case 'secondary':
-      return 'bg-emerald-800 hover:bg-emerald-900 text-emerald-50 shadow-sm focus-visible:ring-emerald-600 active:bg-emerald-950 border border-emerald-900';
+      return 'bg-glaze hover:bg-glaze-strong text-card shadow-sm focus-visible:ring-glaze active:bg-glaze-deep border border-glaze-strong';
     case 'outline':
-      return 'border-2 border-stone-300 hover:border-amber-700 text-stone-800 hover:text-amber-800 bg-stone-50/50 hover:bg-amber-50/50 focus-visible:ring-amber-500';
+      return 'border-2 border-line-strong hover:border-accent text-ink hover:text-accent-strong bg-card hover:bg-accent-soft/60 focus-visible:ring-accent';
     case 'ghost':
-      return 'text-stone-700 hover:bg-amber-100/60 hover:text-amber-900 focus-visible:ring-amber-500';
+      return 'text-ink-muted hover:bg-accent-soft/60 hover:text-accent-deep focus-visible:ring-accent';
     case 'danger':
-      return 'bg-rose-700 hover:bg-rose-800 text-rose-50 shadow-sm focus-visible:ring-rose-500 border border-rose-800';
+      return 'bg-alert hover:bg-alert-strong text-card shadow-sm focus-visible:ring-alert active:bg-alert-deep border border-alert-strong';
     default:
       return '';
   }
@@ -46,12 +46,12 @@ const variantClasses = computed(() => {
 const sizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'px-3 py-1.5 text-xs rounded-lg gap-1.5 min-h-[32px]';
+      return 'px-3 py-1.5 text-xs rounded-lg gap-1.5 min-h-[36px]';
     case 'lg':
       return 'px-6 py-3 text-base rounded-2xl gap-2.5 min-h-[48px]';
     case 'md':
     default:
-      return 'px-4 py-2 text-sm rounded-xl gap-2 min-h-[40px]';
+      return 'px-4 py-2 text-sm rounded-xl gap-2 min-h-[44px]';
   }
 });
 

@@ -7,7 +7,6 @@ export const useRecipes = () => {
     recipes: store.recipes,
     isLoading: store.isLoading,
     error: store.error,
-    isMockDataMode: store.isMockDataMode,
     bookmarkedRecipes: store.bookmarkedRecipes,
     fetchRecipes: store.fetchRecipes,
     toggleBookmark: store.toggleBookmark,

@@ -8,7 +8,7 @@ export const apiClient = axios.create({
   },
 });
 
-export const fetchFromApi = async <T>(endpoint: string, params: Record<string, any> = {}): Promise<T> => {
+export const fetchFromApi = async <T>(endpoint: string, params: Record<string, unknown> = {}): Promise<T> => {
   const isDev = import.meta.env.DEV;
 
   if (isDev) {

@@ -1,10 +1,11 @@
 import { fetchFromApi } from '../../../services/apiClient';
 import type { Recipe, RecipeDetail } from '../types/recipe';
+import { DEFAULT_SEARCH_LIMIT } from '../../../utils/constants';
 
 export const getRecipesByIngredients = async (ingredients: string[]): Promise<Recipe[]> => {
   return fetchFromApi<Recipe[]>('recipes/findByIngredients', {
     ingredients: ingredients.join(','),
-    number: 12,
+    number: DEFAULT_SEARCH_LIMIT,
     ranking: 1,
   });
 };

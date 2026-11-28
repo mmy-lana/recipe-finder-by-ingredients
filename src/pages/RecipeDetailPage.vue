@@ -5,7 +5,6 @@ import DefaultLayout from '../layouts/DefaultLayout.vue';
 import BaseButton from '../components/atoms/BaseButton.vue';
 import type { RecipeDetail } from '../features/recipes/types/recipe';
 import { getRecipeInformation } from '../features/recipes/api/spoonacular';
-import { MOCK_RECIPES } from '../features/recipes/api/mockRecipes';
 import { useRecipeStore } from '../stores/useRecipeStore';
 
 const route = useRoute();
@@ -14,6 +13,7 @@ const store = useRecipeStore();
 
 const recipe = ref<RecipeDetail | null>(null);
 const isLoading = ref<boolean>(true);
+const loadError = ref<string | null>(null);
 const checkedIngredients = ref<Record<number, boolean>>({});
 
 const toggleCheck = (id: number) => {
@@ -31,58 +31,32 @@ const displayIngredients = computed(() => {
   ];
 });
 
-onMounted(async () => {
+const loadRecipe = async () => {
   const recipeId = Number(route.params.id);
   if (!recipeId) {
+    isLoading.value = false;
     router.push('/');
     return;
   }
 
+  isLoading.value = true;
+  loadError.value = null;
+
   try {
     const data = await getRecipeInformation(recipeId);
     recipe.value = data;
-  } catch {
-    // Fallback to local mock data or stored search recipes if API fails/limits
-    const fallback = MOCK_RECIPES.find((r) => r.id === recipeId) || store.recipes.find((r) => r.id === recipeId);
-    if (fallback) {
-      recipe.value = {
-        ...fallback,
-        extendedIngredients: [
-          ...(fallback.usedIngredients || []),
-          ...(fallback.missedIngredients || []),
-        ],
-        summary: 'A cozy homemade recipe prepared with fresh ingredients.',
-        cuisines: ['Homestyle'],
-        dishTypes: ['Main Course'],
-        diets: [],
-        occasions: [],
-        instructions: 'Follow standard cooking methods for ingredients.',
-        analyzedInstructions: [
-          {
-            name: 'Instructions',
-            steps: [
-              { number: 1, step: 'Prepare and chop all fresh ingredients.' },
-              { number: 2, step: 'Cook in a pan on medium heat until tender and golden.' },
-              { number: 3, step: 'Season with salt, pepper, and fresh herbs before serving.' },
-            ],
-          },
-        ],
-        healthScore: 85,
-        spoonacularScore: 90,
-        pricePerServing: 2.5,
-        cheap: true,
-        veryPopular: true,
-        sustainable: true,
-        lowFodmap: false,
-        weightWatcherSmartPoints: 5,
-        gaps: 'no',
-        aggregateLikes: fallback.likes,
-      };
-    }
+  } catch (err: unknown) {
+    // Honest unavailable state: never fabricate recipe details (BUG-002).
+    console.warn('Recipe detail fetch failed:', err instanceof Error ? err.message : err);
+    recipe.value = null;
+    loadError.value =
+      'We could not reach the Spoonacular API, so this recipe\u2019s real ingredients, ratings, and instructions cannot be shown right now. Nothing here is estimated or substituted.';
   } finally {
     isLoading.value = false;
   }
-});
+};
+
+onMounted(loadRecipe);
 </script>
 
 <template>
@@ -104,10 +78,10 @@ onMounted(async () => {
       </BaseButton>
 
       <!-- Loading State -->
-      <div v-if="isLoading" class="bg-stone-200/60 rounded-3xl h-96 animate-pulse" />
+      <div v-if="isLoading" class="bg-sunken/70 rounded-3xl h-96 animate-pulse" />
 
       <!-- Recipe Content -->
-      <article v-else-if="recipe" class="bg-stone-50 rounded-3xl border border-stone-200/80 shadow-sm overflow-hidden p-6 sm:p-8">
+      <article v-else-if="recipe" class="bg-card rounded-3xl border border-line shadow-sm overflow-hidden p-6 sm:p-8">
         <!-- Hero Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <img
@@ -117,7 +91,7 @@ onMounted(async () => {
           />
 
           <div>
-            <h1 class="font-serif text-2xl sm:text-4xl font-extrabold text-stone-900 leading-tight">
+            <h1 class="font-serif text-2xl sm:text-4xl font-extrabold text-ink leading-tight">
               {{ recipe.title }}
             </h1>
 
@@ -125,24 +99,24 @@ onMounted(async () => {
               <span
                 v-for="diet in recipe.diets"
                 :key="diet"
-                class="bg-amber-100 text-amber-900 text-xs font-semibold px-2.5 py-1 rounded-full capitalize"
+                class="bg-accent-soft text-accent-deep text-xs font-semibold px-2.5 py-1 rounded-full capitalize"
               >
                 {{ diet }}
               </span>
             </div>
 
-            <div class="mt-6 flex items-center gap-6 text-sm text-stone-700 font-medium">
+            <div class="mt-6 flex items-center gap-6 text-sm text-ink-muted font-medium">
               <div v-if="recipe.readyInMinutes">
-                <span class="block text-xs text-stone-500 uppercase">Prep Time</span>
-                <span class="font-bold text-amber-800">{{ recipe.readyInMinutes }} mins</span>
+                <span class="block text-xs text-ink-subtle uppercase">Prep Time</span>
+                <span class="font-bold text-accent-strong">{{ recipe.readyInMinutes }} mins</span>
               </div>
               <div v-if="recipe.servings">
-                <span class="block text-xs text-stone-500 uppercase">Servings</span>
-                <span class="font-bold text-stone-900">{{ recipe.servings }} people</span>
+                <span class="block text-xs text-ink-subtle uppercase">Servings</span>
+                <span class="font-bold text-ink">{{ recipe.servings }} people</span>
               </div>
               <div>
-                <span class="block text-xs text-stone-500 uppercase">Likes</span>
-                <span class="font-bold text-rose-700">♥ {{ recipe.aggregateLikes }}</span>
+                <span class="block text-xs text-ink-subtle uppercase">Likes</span>
+                <span class="font-bold text-alert-strong">♥ {{ recipe.aggregateLikes }}</span>
               </div>
             </div>
 
@@ -159,57 +133,82 @@ onMounted(async () => {
         </div>
 
         <!-- Ingredients Checklist -->
-        <section class="mt-10 pt-8 border-t border-stone-200">
-          <h2 class="font-serif text-xl font-bold text-stone-900 mb-4">Ingredients Needed</h2>
+        <section class="mt-10 pt-8 border-t border-line">
+          <h2 class="font-serif text-xl font-bold text-ink mb-4">Ingredients Needed</h2>
           <div v-if="displayIngredients.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div
               v-for="(ing, idx) in displayIngredients"
               :key="ing.id || idx"
-              class="flex items-center gap-3 p-3 rounded-xl bg-stone-100/80 border border-stone-200 cursor-pointer select-none hover:bg-stone-200/60 transition-colors"
+              class="flex items-center gap-3 p-3 rounded-xl bg-sunken/40 border border-line cursor-pointer select-none hover:bg-sunken/80 transition-colors"
               @click="toggleCheck(ing.id || idx)"
             >
               <input
                 type="checkbox"
                 :checked="checkedIngredients[ing.id || idx]"
-                class="w-4 h-4 rounded text-amber-700 focus:ring-amber-500 border-stone-300 pointer-events-none"
+                :aria-label="ing.original || `${ing.amount || ''} ${ing.unit || ''} ${ing.name}`"
+                class="w-4 h-4 rounded accent-accent focus-visible:outline-accent border-line-strong pointer-events-none"
               />
               <span
                 :class="[
                   'text-sm font-medium',
-                  checkedIngredients[ing.id || idx] ? 'line-through text-stone-400' : 'text-stone-800',
+                  checkedIngredients[ing.id || idx] ? 'line-through text-ink-subtle' : 'text-ink',
                 ]"
               >
                 {{ ing.original || `${ing.amount || ''} ${ing.unit || ''} ${ing.name}` }}
               </span>
             </div>
           </div>
-          <p v-else class="text-sm text-stone-500 italic">No ingredient breakdown provided for this recipe.</p>
+          <p v-else class="text-sm text-ink-subtle italic">No ingredient breakdown provided for this recipe.</p>
         </section>
 
         <!-- Instructions -->
-        <section class="mt-10 pt-8 border-t border-stone-200">
-          <h2 class="font-serif text-xl font-bold text-stone-900 mb-4">Step-by-Step Instructions</h2>
+        <section class="mt-10 pt-8 border-t border-line">
+          <h2 class="font-serif text-xl font-bold text-ink mb-4">Step-by-Step Instructions</h2>
           
           <ol v-if="recipe.analyzedInstructions?.length" class="space-y-4">
             <li
               v-for="step in recipe.analyzedInstructions[0].steps"
               :key="step.number"
-              class="flex gap-4 p-4 rounded-2xl bg-stone-100/50 border border-stone-200/60"
+              class="flex gap-4 p-4 rounded-2xl bg-sunken/40 border border-line"
             >
-              <span class="w-7 h-7 shrink-0 rounded-full bg-amber-700 text-amber-50 flex items-center justify-center font-bold text-xs">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-accent-strong text-card flex items-center justify-center font-bold text-xs">
                 {{ step.number }}
               </span>
-              <p class="text-sm text-stone-800 leading-relaxed mt-0.5">
+              <p class="text-sm text-ink leading-relaxed mt-0.5">
                 {{ step.step }}
               </p>
             </li>
           </ol>
 
-          <p v-else class="text-sm text-stone-600 leading-relaxed">
+          <p v-else class="text-sm text-ink-muted leading-relaxed">
             {{ recipe.instructions || 'No detailed instructions available for this recipe.' }}
           </p>
         </section>
       </article>
+
+      <!-- Error / Unavailable State (no fabricated content) -->
+      <div
+        v-else
+        class="bg-card rounded-3xl border border-line shadow-sm p-10 text-center"
+      >
+        <div class="w-16 h-16 mx-auto mb-4 text-alert-strong flex items-center justify-center bg-alert-soft rounded-full">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h1 class="font-serif text-xl font-bold text-ink">Recipe Details Unavailable</h1>
+        <p class="text-sm text-ink-muted mt-2 max-w-md mx-auto">
+          {{ loadError || 'This recipe could not be loaded.' }}
+        </p>
+        <div class="mt-6 flex justify-center gap-3">
+          <BaseButton variant="primary" size="md" @click="loadRecipe">
+            Try Again
+          </BaseButton>
+          <BaseButton variant="outline" size="md" @click="router.push('/')">
+            Back to Pantry
+          </BaseButton>
+        </div>
+      </div>
     </div>
   </DefaultLayout>
 </template>
