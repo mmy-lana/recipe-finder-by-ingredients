@@ -4,6 +4,8 @@ A Vue 3 + TypeScript single-page app that finds recipes from the ingredients you
 
 Type what is in your pantry, get real recipes ranked by how much of each one you can already cook, and open a recipe for its real ingredient list and real instructions. If the API cannot be reached, the app says so and shows nothing at all — it never falls back to invented recipes, ratings or instructions.
 
+**Live demo:** [recipe-finder-by-ingredients.vercel.app](https://recipe-finder-by-ingredients.vercel.app)
+
 ## Features
 
 - Ingredient search with de-duplicated chips and a category select
